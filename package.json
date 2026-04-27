@@ -1,0 +1,72 @@
+{
+  "name": "agentic-video-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Production-minded MVP for timeline-driven AI video editing.",
+  "type": "module",
+  "main": "out/main/main.js",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && electron-vite build",
+    "commitlint": "commitlint --edit",
+    "dev": "electron-vite dev",
+    "format": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,css,html,yaml,yml}\"",
+    "format:write": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,css,html,yaml,yml}\"",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "prepare": "husky",
+    "preview": "electron-vite preview",
+    "quality": "pnpm lint && pnpm typecheck && pnpm test",
+    "quality:full": "pnpm quality && pnpm test:playwright",
+    "test": "vitest run",
+    "test:e2e": "vitest run tests/e2e",
+    "test:playwright": "pnpm build && playwright test",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ffmpeg-static-electron": "^2.0.3",
+    "ffprobe-static-electron": "^2.0.2",
+    "lucide-react": "^0.468.0",
+    "mediabunny": "^1.41.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.5.2",
+    "@commitlint/config-conventional": "^20.5.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.59.1",
+    "@tailwindcss/vite": "^4.2.4",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^41.3.0",
+    "electron-vite": "^5.0.0",
+    "eslint": "^10.2.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.3",
+    "tailwindcss": "^4.2.4",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.59.0",
+    "vite": "^7.3.2",
+    "vitest": "^4.1.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
+  }
+}

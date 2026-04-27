@@ -1,0 +1,56 @@
+.job-card {
+  border: 1px solid #26343f;
+  background: #0f171e;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.diff-title strong,
+.diff-title span,
+.job-card strong,
+.job-card code {
+  display: block;
+}
+
+.field-label {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: #a8b8c5;
+  font-size: 12px;
+}
+
+.job-status {
+  display: inline-flex;
+  width: fit-content;
+  margin: 8px 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #17232c;
+}
+
+.job-status.succeeded {
+  color: #83e6b8;
+}
+
+.job-status.failed {
+  color: #ffb4ab;
+}
+
+.job-card code,
+.bundle-path {
+  overflow-wrap: anywhere;
+  color: #a7d7ff;
+  font-size: 11px;
+}
+
+.job-card pre {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  color: #a7d7ff;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
