@@ -59,52 +59,52 @@ export const AgentPanel = ({ project, selectedClipId, playheadTime, onApproveTim
   };
 
   return (
-    <section className="panel agent-panel">
-      <div className="panel-heading">
+    <section className="h-full min-h-0 overflow-auto p-4">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h2>AI Edit Plan</h2>
-          <p>Mock provider outputs validated operations only.</p>
+          <h2 className="m-0 text-[15px]">AI Edit Plan</h2>
+          <p className="mt-[3px] mb-0 text-xs leading-[1.35] text-[#899dac]">Mock provider outputs validated operations only.</p>
         </div>
         <Sparkles size={18} />
       </div>
 
       <textarea data-testid="agent-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={4} />
       <button
-        className="primary wide-button"
+        className="mt-2.5 w-full border-[#3f7f72] bg-[#1b5f58] text-white"
         data-testid="generate-diff"
         onClick={() => void createPlan()}
         disabled={pending || project.assets.length === 0}
       >
-        {pending ? <Loader2 className="spin" size={16} /> : <Sparkles size={16} />}
+        {pending ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
         Generate preview diff
       </button>
 
       {diff ? (
-        <div className="diff-card">
-          <div className="diff-title">
-            <strong>{diff.plan.title}</strong>
-            <span>{diff.plan.rationale}</span>
+        <div className="grid min-h-screen content-center place-items-center gap-2 bg-[#0a0f13] text-[#edf6ff]">
+          <div>
+            <strong className="block">{diff.plan.title}</strong>
+            <span className="mt-[5px] block text-xs leading-[1.4] text-[#9badba]">{diff.plan.rationale}</span>
           </div>
-          <div className="diff-metrics">
-            <span>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="rounded-md bg-[#121e26] px-2 py-1.5 text-xs text-[#aebfc9]">
               Clips <b>{diff.before.clipCount}</b> {'->'} <b>{diff.after.clipCount}</b>
             </span>
-            <span>
+            <span className="rounded-md bg-[#121e26] px-2 py-1.5 text-xs text-[#aebfc9]">
               Captions <b>{diff.before.captionCount}</b> {'->'} <b>{diff.after.captionCount}</b>
             </span>
           </div>
-          <ol className="operation-list">
+          <ol className="mt-3 mb-0 list-decimal pl-5 text-xs leading-[1.6] text-[#d7e5ef]">
             {diff.operationSummaries.map((summary) => (
               <li key={summary}>{summary}</li>
             ))}
           </ol>
           {diff.plan.warnings?.map((warning) => (
-            <p className="warning-copy" key={warning}>
+            <p className="rounded-[7px] border border-[#ffb84d3d] bg-[#ffb84d14] p-2 text-xs leading-[1.4] text-[#ffd18a]" key={warning}>
               {warning}
             </p>
           ))}
-          <div className="approval-row">
-            <button className="primary" data-testid="approve-diff" onClick={approve}>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="border-[#3f7f72] bg-[#1b5f58] text-white" data-testid="approve-diff" onClick={approve}>
               <Check size={15} />
               Approve
             </button>
@@ -115,9 +115,9 @@ export const AgentPanel = ({ project, selectedClipId, playheadTime, onApproveTim
           </div>
         </div>
       ) : (
-        <div className="hint-block">
+        <div className="grid min-h-[154px] content-center place-items-center gap-2 rounded-lg border border-dashed border-[#2b3a45] p-[18px] text-center text-[#91a6b5]">
           <RotateCcw size={18} />
-          <span>Plans appear here first. Timeline state changes only after approval.</span>
+          <span className="text-xs leading-[1.45]">Plans appear here first. Timeline state changes only after approval.</span>
         </div>
       )}
     </section>

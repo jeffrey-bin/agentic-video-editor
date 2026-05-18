@@ -4,16 +4,18 @@ import { describe, expect, it } from 'vitest';
 
 const readSource = (relativePath: string) => fs.readFileSync(path.join(process.cwd(), relativePath), 'utf8');
 
-const findTypeScriptFiles = (relativePath: string): string[] => {
+const findFiles = (relativePath: string, matcher: RegExp): string[] => {
   const absolutePath = path.join(process.cwd(), relativePath);
   if (!fs.existsSync(absolutePath)) return [];
 
   return fs.readdirSync(absolutePath, { withFileTypes: true }).flatMap((entry) => {
     const nextRelativePath = path.join(relativePath, entry.name);
-    if (entry.isDirectory()) return findTypeScriptFiles(nextRelativePath);
-    return /\.(ts|tsx)$/.test(entry.name) ? [nextRelativePath] : [];
+    if (entry.isDirectory()) return findFiles(nextRelativePath, matcher);
+    return matcher.test(entry.name) ? [nextRelativePath] : [];
   });
 };
+
+const findTypeScriptFiles = (relativePath: string): string[] => findFiles(relativePath, /\.(ts|tsx)$/);
 
 describe('App shell architecture', () => {
   it('keeps panel workflow internals out of App.tsx', () => {
@@ -48,7 +50,9 @@ describe('App shell architecture', () => {
   it('uses electron as the application root with main preload and renderer layers', () => {
     const expectedFiles = [
       'electron/main/main.ts',
+      'electron/main/ipc-handlers.ts',
       'electron/preload/index.ts',
+      'electron/preload/ipc-client.ts',
       'electron/renderer/index.html',
       'electron/renderer/src/app/main.tsx'
     ];
@@ -60,6 +64,21 @@ describe('App shell architecture', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'src'))).toBe(false);
     expect(fs.existsSync(path.join(process.cwd(), 'electron/main.ts'))).toBe(false);
     expect(fs.existsSync(path.join(process.cwd(), 'electron/preload.ts'))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), 'electron/main/ipc.ts'))).toBe(false);
+  });
+
+  it('keeps IPC handlers in main and the IPC bridge client in preload', () => {
+    const mainHandlers = readSource('electron/main/ipc-handlers.ts');
+    const preloadClient = readSource('electron/preload/ipc-client.ts');
+    const preloadIndex = readSource('electron/preload/index.ts');
+    const contracts = readSource('packages/shared/ipc/contracts.ts');
+
+    expect(mainHandlers).toMatch(/ipcMain\.handle/);
+    expect(mainHandlers).not.toMatch(/ipcRenderer|contextBridge/);
+    expect(preloadClient).toMatch(/ipcRenderer\.invoke/);
+    expect(preloadClient).not.toMatch(/ipcMain\.handle/);
+    expect(preloadIndex).toMatch(/contextBridge\.exposeInMainWorld/);
+    expect(contracts).not.toMatch(/from ['"]electron['"]/);
   });
 
   it('keeps cross-process contracts in packages/shared', () => {
@@ -77,7 +96,7 @@ describe('App shell architecture', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'packages/shared/src'))).toBe(false);
   });
 
-  it('uses Tailwind as the renderer style entry and keeps styles feature-scoped', () => {
+  it('uses Tailwind as the renderer style entry and keeps feature styling inside components', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'electron/renderer/src/styles/tailwind.css'))).toBe(true);
     expect(fs.existsSync(path.join(process.cwd(), 'electron/renderer/src/styles/app.css'))).toBe(false);
 
@@ -87,7 +106,9 @@ describe('App shell architecture', () => {
 
     const tailwindSource = readSource('electron/renderer/src/styles/tailwind.css');
     expect(tailwindSource).toMatch(/@import ['"]tailwindcss['"]/);
-    expect(fs.existsSync(path.join(process.cwd(), 'electron/renderer/src/features/timeline/timeline.css'))).toBe(true);
+    expect(tailwindSource).not.toMatch(/features\/.+\.css/);
+
+    expect(findFiles('electron/renderer/src/features', /\.css$/)).toEqual([]);
   });
 
   it('keeps the renderer sandbox enabled', () => {
@@ -101,12 +122,52 @@ describe('App shell architecture', () => {
 
   it('uses bundled media processing binaries by default', () => {
     const source = readSource('electron/main/ffmpeg.ts');
+    const pkg = JSON.parse(readSource('package.json')) as {
+      build?: {
+        artifactName?: string;
+        asarUnpack?: string[];
+        directories?: { buildResources?: string; output?: string };
+        dmg?: { artifactName?: string };
+        linux?: { artifactName?: string; category?: string; target?: unknown[] };
+        nsis?: {
+          allowToChangeInstallationDirectory?: boolean;
+          createDesktopShortcut?: boolean;
+          oneClick?: boolean;
+          perMachine?: boolean;
+        };
+        win?: { artifactName?: string; target?: unknown[] };
+      };
+      devDependencies?: Record<string, string>;
+      scripts?: Record<string, string>;
+    };
 
     expect(source).toMatch(/BundledFfmpegProvider/);
     expect(source).toMatch(/ffmpeg-static-electron/);
     expect(source).toMatch(/ffprobe-static-electron/);
     expect(source).not.toMatch(/\|\|\s*['"]ffmpeg['"]/);
     expect(source).not.toMatch(/\|\|\s*['"]ffprobe['"]/);
+    expect(pkg.devDependencies?.['electron-builder']).toBeTruthy();
+    expect(pkg.scripts?.dist).toBe('pnpm build && electron-builder --publish never');
+    expect(pkg.scripts?.packDir ?? pkg.scripts?.['pack:dir']).toBe('pnpm build && electron-builder --dir');
+    expect(pkg.scripts?.['dist:mac']).toBe('pnpm build && electron-builder --mac --publish never');
+    expect(pkg.scripts?.['dist:win']).toBe('pnpm build && electron-builder --win --publish never');
+    expect(pkg.scripts?.['dist:linux']).toBe('pnpm build && electron-builder --linux --publish never');
+    expect(pkg.build?.artifactName).toBe('${productName}-${version}-${os}-${arch}.${ext}');
+    expect(pkg.build?.directories?.buildResources).toBe('buildResources');
+    expect(pkg.build?.directories?.output).toBe('release');
+    expect(pkg.build?.dmg?.artifactName).toBe('${productName}-${version}-mac-${arch}.${ext}');
+    expect(pkg.build?.win?.artifactName).toBe('${productName}-${version}-win-${arch}.${ext}');
+    expect(pkg.build?.linux?.artifactName).toBe('${productName}-${version}-linux-${arch}.${ext}');
+    expect(pkg.build?.linux?.category).toBe('AudioVideo');
+    expect(pkg.build?.nsis).toMatchObject({
+      allowToChangeInstallationDirectory: true,
+      createDesktopShortcut: true,
+      oneClick: false,
+      perMachine: false
+    });
+    expect(pkg.build?.asarUnpack ?? []).toEqual(
+      expect.arrayContaining(['node_modules/ffmpeg-static-electron/**', 'node_modules/ffprobe-static-electron/**'])
+    );
   });
 
   it('defines Zod schemas for every IPC channel request and response', async () => {

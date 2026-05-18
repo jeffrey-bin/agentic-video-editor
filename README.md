@@ -25,6 +25,8 @@ pnpm test:e2e
 pnpm test:playwright
 pnpm typecheck
 pnpm build
+pnpm pack:dir
+pnpm dist
 ```
 
 The app uses the mock planner by default and does not require a remote API key.
@@ -96,6 +98,8 @@ The demo provider is deterministic and offline. It returns structured operations
 ## Export Pipeline
 
 The MVP builds and runs an FFmpeg command for one video track plus caption burn-in through generated SRT. Export jobs are logged and can be polled/cancelled through typed IPC.
+
+Installer packaging is handled by `electron-builder`. See `docs/PACKAGING.md` for artifact naming, FFmpeg binary bundling, local smoke packaging, and release-signing constraints.
 
 ## Observability
 

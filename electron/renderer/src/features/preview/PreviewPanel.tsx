@@ -122,18 +122,25 @@ export const PreviewPanel = ({ project, playheadTime, setPlayheadTime, frameServ
   }, [playing, project.timeline.duration, project.timeline.fps, setPlayheadTime]);
 
   return (
-    <section className="preview-shell">
-      <div className="preview-header">
+    <section className="grid min-h-0 grid-rows-[62px_1fr] bg-[#0a0f13] px-[18px] pt-4 pb-3">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h2>Preview Canvas</h2>
-          <p>Timeline clock resolves clips, then the compositor draws frames and captions.</p>
+          <h2 className="m-0 text-[15px]">Preview Canvas</h2>
+          <p className="mt-[3px] mb-0 text-xs leading-[1.35] text-[#899dac]">
+            Timeline clock resolves clips, then the compositor draws frames and captions.
+          </p>
         </div>
-        <div className="preview-controls">
-          <button className="icon-button" data-testid="seek-start" onClick={() => setPlayheadTime(0)} title="Seek to start">
+        <div className="flex items-center gap-[9px]">
+          <button
+            className="h-[34px] w-[34px] flex-none p-0"
+            data-testid="seek-start"
+            onClick={() => setPlayheadTime(0)}
+            title="Seek to start"
+          >
             <SkipBack size={17} />
           </button>
           <button
-            className="icon-button primary"
+            className="h-[34px] w-[34px] flex-none border-[#3f7f72] bg-[#1b5f58] p-0 text-white"
             data-testid="preview-play-toggle"
             onClick={() => setPlaying((value) => !value)}
             title={playing ? 'Pause' : 'Play'}
@@ -143,8 +150,8 @@ export const PreviewPanel = ({ project, playheadTime, setPlayheadTime, frameServ
           <span data-testid="preview-time">{playheadTime.toFixed(2)}s</span>
         </div>
       </div>
-      <div className="preview-frame">
-        <canvas ref={canvasRef} data-testid="preview-canvas" width={960} height={540} />
+      <div className="grid min-h-0 place-items-center overflow-hidden rounded-lg border border-[#1e2a33] bg-[#05080b]">
+        <canvas className="h-full max-h-full w-full object-contain" ref={canvasRef} data-testid="preview-canvas" width={960} height={540} />
       </div>
     </section>
   );

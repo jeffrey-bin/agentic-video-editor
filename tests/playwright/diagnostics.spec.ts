@@ -12,7 +12,7 @@ test('refreshes diagnostics and exports a debug bundle', async () => {
     await expect(page.getByText(/ffprobe:/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Debug bundle' }).click();
-    await expect(page.locator('.bundle-path')).toContainText('debug-bundle.json');
+    await expect(page.getByTestId('debug-bundle-path')).toContainText('debug-bundle.json');
   } finally {
     await app.close();
   }

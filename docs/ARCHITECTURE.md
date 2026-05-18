@@ -24,6 +24,13 @@ Renderer
   - mock AI planner diff approval
 ```
 
+Packaging follows the same boundary:
+
+- main owns native process execution and FFmpeg/ffprobe lifecycle.
+- preload owns the typed `ipcRenderer` bridge client.
+- renderer never imports Electron, Node filesystem APIs, or FFmpeg binaries directly.
+- shared packages own Zod schemas and cross-process data contracts.
+
 ## Core Modules
 
 Code is organized by duck mode: everything that belongs to a feature lives with that feature.
@@ -106,10 +113,11 @@ Primary editor timeline feature path: `electron/renderer/src/features/timeline`.
 electron/
   main/
     main.ts
-    ipc.ts
+    ipc-handlers.ts
     ffmpeg.ts
   preload/
     index.ts
+    ipc-client.ts
   renderer/
     index.html
     src/
@@ -204,3 +212,15 @@ First-class timeline command factories:
 - `apply_transition`
 
 The first implementation intentionally maps `TimelineCommand` to the existing `EditOperation` union. That keeps the refactor low-risk while creating one command entrypoint for future history transactions, command labels, telemetry, AI diff metadata, and undo/redo batching.
+
+## Packaging Contract
+
+The desktop app is packaged through `electron-builder`.
+
+- `pnpm pack:dir` creates an unpacked app for local smoke testing.
+- `pnpm dist` creates final installer artifacts with `--publish never`.
+- `pnpm dist:mac`, `pnpm dist:win`, and `pnpm dist:linux` provide explicit platform targets.
+- Artifacts are written to `release/` and ignored by git.
+- FFmpeg and ffprobe come from bundled `ffmpeg-static-electron` and `ffprobe-static-electron` packages.
+- Both media binaries are listed in `asarUnpack`; runtime code must not fall back to system-level `ffmpeg` or `ffprobe`.
+- Signing and notarization credentials are release-environment concerns and must not be committed.

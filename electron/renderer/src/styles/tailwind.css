@@ -1,9 +1,2 @@
 @import 'tailwindcss';
 @import './base.css';
-@import '../features/app-shell/app-shell.css';
-@import '../features/media-library/media-library.css';
-@import '../features/preview/preview.css';
-@import '../features/timeline/timeline.css';
-@import '../features/agent-panel/agent-panel.css';
-@import '../features/export-panel/export-panel.css';
-@import '../features/logs-panel/logs-panel.css';

@@ -2,7 +2,7 @@ import { app, BrowserWindow } from 'electron';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExportService } from './ffmpeg';
-import { registerIpcHandlers } from './ipc';
+import { registerIpcHandlers } from './ipc-handlers';
 import { mainLogger } from './logs';
 import { registerUpdaterStub } from './updater';
 

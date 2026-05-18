@@ -172,26 +172,37 @@ The current repository uses a feature-first duck organization under `src/feature
 ├── .env.example
 ├── package.json
 ├── electron/
-│   ├── main.ts
-│   ├── preload.ts
-│   ├── ipc.ts
-│   ├── ffmpeg.ts
-│   ├── logs.ts
-│   └── updater.ts
-├── src/
-│   ├── app/
-│   ├── features/
-│   │   ├── app-shell/
-│   │   ├── media-library/
-│   │   ├── media/
-│   │   ├── timeline/
-│   │   ├── preview/
-│   │   ├── agent-panel/
-│   │   ├── export-panel/
-│   │   ├── logs-panel/
-│   │   ├── project/
-│   │   └── observability/
-│   └── styles/
+│   ├── main/
+│   │   ├── main.ts
+│   │   ├── ipc-handlers.ts
+│   │   ├── ffmpeg.ts
+│   │   ├── logs.ts
+│   │   └── updater.ts
+│   ├── preload/
+│   │   ├── index.ts
+│   │   └── ipc-client.ts
+│   └── renderer/
+│       ├── index.html
+│       └── src/
+│           ├── app/
+│           ├── features/
+│           │   ├── app-shell/
+│           │   ├── media-library/
+│           │   ├── media/
+│           │   ├── timeline/
+│           │   ├── preview/
+│           │   ├── agent-panel/
+│           │   ├── export-panel/
+│           │   ├── logs-panel/
+│           │   ├── project/
+│           │   └── observability/
+│           └── styles/
+├── packages/
+│   └── shared/
+│       ├── project/
+│       ├── ipc/
+│       ├── export/
+│       └── observability/
 ├── tests/
 │   └── e2e/
 └── docs/
